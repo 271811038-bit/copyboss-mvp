@@ -65,7 +65,7 @@ export default function TermsPage() {
             cancellation stops future charges immediately, and your Pro
             benefits remain active until the end of the paid period. Refunds
             for accidental duplicate charges are handled case by case; contact{" "}
-            <a href="mailto:271811038@qq.com" className="underline">271811038@qq.com</a>.
+            <a href="mailto:hi@mtboss.cn" className="underline">hi@mtboss.cn</a>.
           </p>
 
           <h2 className={标题}>5. AI-generated content</h2>
@@ -101,7 +101,7 @@ export default function TermsPage() {
           <h2 className={标题}>9. Contact</h2>
           <p className={段落}>
             Questions about these terms:{" "}
-            <a href="mailto:271811038@qq.com" className="underline">271811038@qq.com</a>.
+            <a href="mailto:hi@mtboss.cn" className="underline">hi@mtboss.cn</a>.
           </p>
         </div>
       </main>

@@ -90,7 +90,7 @@ export default async function RegisterPage({
         <Link href="/terms" className="mx-1 underline">Terms of Service</Link>,
         <Link href="/privacy" className="mx-1 underline">Privacy Policy</Link> and
         <Link href="/acceptable-use" className="mx-1 underline">Acceptable Use Policy</Link>
-        · Support: 271811038@qq.com
+        · Support: hi@mtboss.cn
       </p>
     </main>
   );

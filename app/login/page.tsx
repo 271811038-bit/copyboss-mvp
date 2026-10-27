@@ -75,7 +75,7 @@ export default async function LoginPage({
         By logging in you agree to our
         <Link href="/terms" className="mx-1 underline">Terms of Service</Link> and
         <Link href="/privacy" className="mx-1 underline">Privacy Policy</Link>
-        · Support: 271811038@qq.com
+        · Support: hi@mtboss.cn
       </p>
     </main>
   );

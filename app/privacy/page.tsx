@@ -26,7 +26,7 @@ export default function PrivacyPage() {
           <p className={段落}>
             CopyBoss ("we", "us") operates the website mtboss.cn, an AI-powered
             copywriting tool for social media. Contact us anytime at{" "}
-            <a href="mailto:271811038@qq.com" className="underline">271811038@qq.com</a>.
+            <a href="mailto:hi@mtboss.cn" className="underline">hi@mtboss.cn</a>.
           </p>
 
           <h2 className={标题}>2. What we collect</h2>
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
           <p className={段落}>
             We keep your data while your account is active. You may request
             full account and data deletion at any time by emailing{" "}
-            <a href="mailto:271811038@qq.com" className="underline">271811038@qq.com</a> —
+            <a href="mailto:hi@mtboss.cn" className="underline">hi@mtboss.cn</a> —
             we will delete your account and all associated content within 7 days.
           </p>
 

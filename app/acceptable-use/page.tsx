@@ -65,7 +65,7 @@ export default function AcceptableUsePage() {
           <h2 className={标题}>6. Reporting</h2>
           <p className={段落}>
             To report content or usage that violates this policy, email{" "}
-            <a href="mailto:271811038@qq.com" className="underline">271811038@qq.com</a>{" "}
+            <a href="mailto:hi@mtboss.cn" className="underline">hi@mtboss.cn</a>{" "}
             with details. We take every report seriously.
           </p>
         </div>

@@ -7,6 +7,21 @@ export default function Footer() {
   return (
     <footer className="w-full border-t border-black/10 dark:border-white/15 bg-white dark:bg-black">
       <div className="h-0.5 w-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-400 opacity-60" />
+      {/* Product Hunt Launch badge */}
+      <div className="flex justify-center pt-6">
+        <a
+          href="https://www.producthunt.com/products/copyboss?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-copyboss"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img
+            alt="CopyBoss - AI copywriting for social media — 10 posts in 10 seconds | Product Hunt"
+            width={250}
+            height={54}
+            src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1293308&theme=light&t=1793089447325"
+          />
+        </a>
+      </div>
       <div className="mx-auto max-w-4xl px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-500 dark:text-zinc-400">
         <div>© {new Date().getFullYear()} CopyBoss · Your AI copywriter</div>
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
@@ -20,10 +35,10 @@ export default function Footer() {
             Acceptable Use
           </Link>
           <a
-            href="mailto:271811038@qq.com"
+            href="mailto:hi@mtboss.cn"
             className="hover:text-black dark:hover:text-zinc-50"
           >
-            Support: 271811038@qq.com
+            Support: hi@mtboss.cn
           </a>
         </div>
       </div>

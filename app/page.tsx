@@ -175,7 +175,7 @@ export default function Home() {
             </Link>
           </div>
           <p className="mt-6 text-center text-xs text-zinc-400 dark:text-zinc-500">
-            Questions? Reach us at 271811038@qq.com
+            Questions? Reach us at hi@mtboss.cn
           </p>
         </section>
       </main>
