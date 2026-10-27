@@ -45,6 +45,28 @@ const 常见问题 = [
     问: "Is my input public?",
     答: "No. Your prompts and generated copy are visible only to you. See our privacy policy for details.",
   },
+  {
+    问: "How is CopyBoss different from a general AI chat?",
+    答: "General chat tools write one generic post and leave the platform formatting to you. CopyBoss is platform-aware: hooks for TikTok, structured takes for LinkedIn, hashtags for Instagram — and your Brand Voice is saved so you never re-explain your product in every prompt.",
+  },
+  {
+    问: "What languages can I generate in?",
+    答: "Seven: English, Spanish, Portuguese, German, French, Japanese — or Auto, which matches the language you write in. Output stays native to each platform's style.",
+  },
+];
+
+const 信任点 = [
+  { 图标: "🚀", 文案: "Launched on Product Hunt · Oct 27, 2026" },
+  { 图标: "🔒", 文案: "Your drafts stay private — visible only to you" },
+  { 图标: "💳", 文案: "No credit card required" },
+  { 图标: "🌍", 文案: "Output in 7 languages" },
+];
+
+const 对比行 = [
+  { 通用: "One generic post for every platform", 平台: "Platform-native writing — TikTok hooks, LinkedIn structure, IG captions" },
+  { 通用: "Re-explain your product in every prompt", 平台: "Brand Voice remembers your product and tone" },
+  { 通用: "Manual hashtag research per platform", 平台: "Platform-tuned hashtags built in" },
+  { 通用: "Copy-paste cleanup and reformatting", 平台: "One click to copy all, or export as .txt" },
 ];
 
 const 平台徽章们 = [
@@ -94,6 +116,18 @@ export default function Home() {
           </div>
         </section>
 
+        {/* 信任条 */}
+        <section className="pb-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-black/10 bg-white/70 px-6 py-4 text-sm text-zinc-600 backdrop-blur dark:border-white/15 dark:bg-zinc-900/50 dark:text-zinc-300">
+            {信任点.map((t) => (
+              <span key={t.文案} className="inline-flex items-center gap-1.5">
+                <span aria-hidden>{t.图标}</span>
+                {t.文案}
+              </span>
+            ))}
+          </div>
+        </section>
+
         {/* 功能点 */}
         <section className="grid gap-6 py-12 sm:grid-cols-3">
           {功能点.map((f) => (
@@ -138,6 +172,44 @@ export default function Home() {
             <strong className="text-fuchsia-600 dark:text-fuchsia-300">creators &amp; bloggers</strong> who want to post consistently, and{" "}
             <strong className="text-orange-600 dark:text-orange-300">freelance marketers</strong> writing for clients. You bring the ideas — CopyBoss does the typing.
           </p>
+        </section>
+
+        {/* 对比：为什么不是 ChatGPT */}
+        <section className="py-12">
+          <h2 className="text-center text-2xl font-semibold text-black dark:text-zinc-50">
+            Why not just use <span className="brand-text">ChatGPT?</span>
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+            Generic AI chat is powerful — but it&apos;s platform-agnostic. Social platforms reward native writing, not recycled text.
+          </p>
+          <div className="mx-auto mt-8 grid max-w-2xl gap-4 sm:grid-cols-2">
+            <div className="rounded-2xl border border-black/10 bg-white p-5 dark:border-white/15 dark:bg-zinc-950">
+              <h3 className="text-sm font-semibold uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+                Generic AI chat
+              </h3>
+              <ul className="mt-3 flex flex-col gap-2.5 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+                {对比行.map((r, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span aria-hidden className="text-zinc-400 dark:text-zinc-600">✕</span>
+                    {r.通用}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl border-2 border-fuchsia-400/60 bg-white p-5 shadow-lg shadow-fuchsia-500/10 dark:border-fuchsia-500/50 dark:bg-zinc-950">
+              <h3 className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-400 bg-clip-text text-sm font-semibold uppercase tracking-wide text-transparent">
+                CopyBoss
+              </h3>
+              <ul className="mt-3 flex flex-col gap-2.5 text-sm leading-6 text-zinc-700 dark:text-zinc-200">
+                {对比行.map((r, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span aria-hidden className="text-emerald-500">✓</span>
+                    {r.平台}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </section>
 
         {/* 常见问题 */}
