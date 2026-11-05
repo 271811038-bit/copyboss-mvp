@@ -53,6 +53,12 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  verification: {
+    google: "RZqxXoxet8mdeIHfKH4KUnMF0xu8ZWL2I1bp7KugLUo",
+    other: {
+      "saashub-verification": "7uc3583ol9bj",
+    },
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
