@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import posthog from "posthog-js";
 
 type 状态 =
   | { 阶段: "idle" }
@@ -41,6 +42,12 @@ export default function TrialBox({ platform }: { platform: string }) {
         return;
       }
       set状态({ 阶段: "done", 文案们: 数据.copies || [] });
+      // 漏斗关键节点：免登录试用成功（未配置 PostHog key 时自动空转）
+      posthog.capture("trial_generated", {
+        platform,
+        chars: 字数,
+        copies: (数据.copies || []).length,
+      });
     } catch {
       set状态({
         阶段: "error",

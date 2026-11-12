@@ -9,14 +9,14 @@ import Link from "next/link";
 import ServiceInquiry from "@/components/ServiceInquiry";
 
 export const metadata: Metadata = {
-  title: "英文文案代做 · 3 天交付 · 社媒文案与产品描述",
+  title: "英文文案代做 · 当天交付 · 社媒文案与产品描述",
   description:
-    "面向亚马逊、独立站、TikTok Shop 卖家的英文文案代做：社媒贴文、产品描述、广告短语。全程中文沟通，3 天交付，含 2 轮修改。首单可先免费试写一段。",
+    "面向亚马逊、独立站、TikTok Shop 卖家的英文文案代做：社媒贴文、产品描述、广告短语。全程中文沟通，当天交付，含 2 轮修改。首单可先免费试写一段。",
   alternates: { canonical: "https://mtboss.cn/service" },
   openGraph: {
-    title: "英文文案代做 · 3 天交付 | CopyBoss",
+    title: "英文文案代做 · 当天交付 | CopyBoss",
     description:
-      "社媒贴文、产品描述、广告短语，按平台规则改写。全程中文沟通，3 天交付，含 2 轮修改。",
+      "社媒贴文、产品描述、广告短语，按平台规则改写。全程中文沟通，当天交付，含 2 轮修改。",
     url: "https://mtboss.cn/service",
     type: "website",
   },
@@ -27,33 +27,33 @@ const 套餐 = [
   {
     key: "trial",
     name: "试单",
-    price: "¥99",
+    price: "99 元",
     note: "先试一单，合适再往下走",
     highlight: false,
     items: [
       "1 个产品 · 10 条社媒文案",
       "任选 1 个平台（IG / TikTok / FB）",
-      "48 小时内交付",
+      "当天交付（晚上 8 点后下单，次日下午前）",
       "含 1 轮修改",
     ],
   },
   {
     key: "standard",
     name: "标准",
-    price: "¥399",
+    price: "399 元",
     note: "最常被选的一档",
     highlight: true,
     items: [
       "1 个产品 · 30 条社媒文案",
       "IG / TikTok / FB 各 10 条，按平台改写",
       "另含 5 条产品描述（详情页可用）",
-      "3 天内交付 · 含 2 轮修改",
+      "当天出初稿 · 最迟次日定稿 · 含 2 轮修改",
     ],
   },
   {
     key: "monthly",
     name: "月度",
-    price: "¥1200",
+    price: "1200 元",
     note: "有稳定上新节奏的选这个",
     highlight: false,
     items: [
@@ -68,7 +68,7 @@ const 套餐 = [
 const 流程 = [
   { 步: "1", 标: "发资料", 说: "产品链接或图片、卖点、想卖的市场 —— 中文发过来就行。" },
   { 步: "2", 标: "定风格", 说: "我确认平台和语气，先给一小段试写，你点头再开工。" },
-  { 步: "3", 标: "出初稿", 说: "48 小时到 3 天内交初稿，直接可发布，不用你再翻一遍英文。" },
+  { 步: "3", 标: "出初稿", 说: "白天下单当天就交初稿（晚上下单最迟次日下午），直接可发布，不用你再翻一遍英文。" },
   { 步: "4", 标: "改到定稿", 说: "含 2 轮修改，改到你满意为止（不重写方向的前提下）。" },
 ];
 
@@ -87,7 +87,7 @@ const 问答 = [
   },
   {
     q: "怎么付款？首单有风险吗？",
-    a: "微信或支付宝。首单建议先走 ¥99 试单，或者干脆让我先免费试写一段，你觉得方向对再付。",
+    a: "微信或支付宝。首单建议先走 99 元试单，或者干脆让我先免费试写一段，你觉得方向对再付。",
   },
 ];
 
@@ -99,7 +99,7 @@ export default function ServicePage() {
     provider: { "@type": "Organization", name: "CopyBoss", url: "https://mtboss.cn" },
     areaServed: "Worldwide",
     description:
-      "English social media copy and product descriptions for Amazon, Shopify and TikTok Shop sellers. Delivered in 3 days with two rounds of revisions.",
+      "English social media copy and product descriptions for Amazon, Shopify and TikTok Shop sellers. Same-day delivery with two rounds of revisions.",
     offers: [
       { "@type": "Offer", name: "Trial", price: "99", priceCurrency: "CNY" },
       { "@type": "Offer", name: "Standard", price: "399", priceCurrency: "CNY" },
@@ -108,7 +108,7 @@ export default function ServicePage() {
   };
 
   return (
-    <main className="page-aurora mx-auto w-full max-w-4xl flex-1 px-6 py-12">
+    <main lang="zh-CN" className="page-aurora mx-auto w-full max-w-4xl flex-1 px-6 py-12">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -120,7 +120,7 @@ export default function ServicePage() {
           跨境文案 · 人工交付 · 不是套模板
         </span>
         <h1 className="text-3xl font-semibold leading-tight tracking-tight text-black sm:text-4xl dark:text-zinc-50">
-          英文文案，3 天交付
+          英文文案，当天交付
           <span className="mt-2 block bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-400 bg-clip-text text-transparent">
             你不用会英文
           </span>
@@ -144,7 +144,7 @@ export default function ServicePage() {
           </a>
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-zinc-500 dark:text-zinc-400">
-          <span>✅ 3 天交付</span>
+          <span>✅ 当天交付</span>
           <span>✅ 含 2 轮修改</span>
           <span>✅ 首单可先试写</span>
         </div>
@@ -205,6 +205,7 @@ export default function ServicePage() {
                   {套.key === "monthly" ? " /月" : " /单"}
                 </span>
               </p>
+              {/* 注意：价格用「元」不用 ¥ 符号 —— ¥ 会被部分字体/翻译插件误显示为「日元」 */}
               <ul className="mt-5 space-y-2.5 text-sm text-zinc-700 dark:text-zinc-300">
                 {套.items.map((项) => (
                   <li key={项}>{项}</li>
@@ -214,7 +215,7 @@ export default function ServicePage() {
           ))}
         </div>
         <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
-          第一次合作建议走 ¥99 试单：交付快、风险小，你觉得方向对再上标准档。
+          第一次合作建议走 99 元试单：交付快、风险小，你觉得方向对再上标准档。
         </p>
       </section>
 
@@ -319,6 +320,28 @@ Heat-resistant to 230°C. Dishwasher safe. Fits any standard #2 filter.`}
           填完点发送，或者直接把产品链接和需求发到 hi@mtboss.cn。24 小时内回你。
         </p>
         <ServiceInquiry />
+
+        {/* 微信直达：中文卖家最习惯的联系方式 */}
+        <div className="mt-6 flex flex-col items-center gap-5 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-50/70 to-white p-6 sm:flex-row dark:border-emerald-500/30 dark:from-emerald-950/30 dark:bg-zinc-900/50">
+          <img
+            src="/media/wechat-qr.jpg"
+            alt="微信二维码 · 扫码添加"
+            className="h-36 w-36 shrink-0 rounded-xl shadow-sm"
+            loading="lazy"
+          />
+          <div className="text-center sm:text-left">
+            <h3 className="text-base font-semibold text-black dark:text-zinc-100">
+              想直接聊？微信扫一扫
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              加的时候备注一下「<strong className="text-emerald-700 dark:text-emerald-300">文案</strong>」，我好认出来是你。
+              把产品链接直接甩过来就行，看到就回，当天能出稿。
+            </p>
+            <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+              微信咨询同样先免费试写一段，觉得方向对再谈正式订单。
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* 英文区（承接海外访客 / Fiverr 引流） */}
@@ -328,17 +351,14 @@ Heat-resistant to 230°C. Dishwasher safe. Fits any standard #2 filter.`}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
           We write conversion-focused English copy for Amazon listings, Shopify product pages and
-          social media ads. Every order includes two rounds of minor revisions. Email{" "}
+          social media ads. Every order includes two rounds of minor revisions, with same-day
+          first drafts. Email{" "}
           <a href="mailto:hi@mtboss.cn" className="text-violet-600 underline dark:text-violet-300">
             hi@mtboss.cn
           </a>{" "}
-          with your product link and we will send a short free sample before you order.
+          with your product link and we will send a short free sample plus a custom quote before
+          you order.
         </p>
-        <ul className="mt-4 grid gap-2 text-sm text-zinc-700 sm:grid-cols-3 dark:text-zinc-300">
-          <li>Trial · $19 — 10 social posts</li>
-          <li>Standard · $59 — 30 posts + 5 descriptions</li>
-          <li>Monthly · $180 — 4 products / month</li>
-        </ul>
         <p className="mt-4 text-xs text-zinc-500 dark:text-zinc-400">
           Prefer to write it yourself?{" "}
           <Link href="/" className="text-violet-600 underline dark:text-violet-300">

@@ -5,6 +5,7 @@ import "./globals.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import ErrorProbe from "@/components/ErrorProbe";
+import PostHogProvider from "@/components/PostHogProvider";
 import { Providers } from "./providers";
 
 const geistSans = Geist({
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Providers 包住整个应用，让 useSession() 在任何组件里都能用 */}
         <Providers>
           <ErrorProbe />
+          <PostHogProvider />
           <Nav />
           {children}
           <Footer />
