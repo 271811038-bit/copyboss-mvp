@@ -7,6 +7,9 @@
 "use client";
 
 import { useState } from "react";
+import posthog from "posthog-js";
+
+const POSTHOG_ON = Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY);
 
 const 收件邮箱 = "hi@mtboss.cn";
 
@@ -50,6 +53,7 @@ export default function ServiceInquiry() {
       return;
     }
     const 主题 = `文案代做咨询 · ${平台} · ${档位}`;
+    if (POSTHOG_ON) posthog.capture("service_inquiry_submit", { platform: 平台, plan: 档位 });
     window.location.href = `mailto:${收件邮箱}?subject=${encodeURIComponent(
       主题
     )}&body=${encodeURIComponent(正文)}`;
@@ -59,6 +63,7 @@ export default function ServiceInquiry() {
   const 复制 = async () => {
     try {
       await navigator.clipboard.writeText(`收件人：${收件邮箱}\n\n${正文}`);
+      if (POSTHOG_ON) posthog.capture("service_inquiry_copy", { platform: 平台, plan: 档位 });
       set提示("已复制，粘贴到微信或邮件里发给我即可。");
     } catch {
       set提示("复制失败，请手动选中文字复制。");

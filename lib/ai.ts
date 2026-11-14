@@ -271,3 +271,86 @@ function mock文案(产品: string, 平台: string, 风格: string, 数量: numb
     return `[Demo copy ${i + 1} | AI not connected] ${平台} copy (${风格} tone) for "${产品}". Add DEEPSEEK_API_KEY to your environment and real AI copy will appear here.`;
   });
 }
+// ============================================================
+// 浏览器扩展专用：listing 文案改写（Chrome Extension 调用）
+//
+// 与社媒文案的区别：这里改的是电商 listing（标题/五点/描述），
+// 规矩完全不同——关键词前置、不堆促销词、不编造参数。
+// ============================================================
+
+export type Listing类型 = "title" | "bullets" | "description";
+
+const listing岗位说明书 = `You are a senior Amazon/Etsy listing copywriter. Rewrite the seller's existing listing copy so it converts better, without inventing anything.
+
+Hard rules (violating any one means failure):
+1. Never invent specs, materials, sizes, certifications, warranties, discounts or claims that are not present in the original copy.
+2. Keep the same language as the original copy.
+3. Return a STRICT JSON array of exactly 3 strings — three complete rewrites from different angles. No markdown, no code fences, no explanations. Escape line breaks as \\n.
+4. TITLE rules: front-load the main keyword within the first 80 characters; max 200 characters (Etsy: max 140); no ALL CAPS, no promotional words ("best", "#1", "free shipping", "sale", "hot"), no emojis, no keyword stuffing.
+5. BULLETS rules: exactly 5 bullets. Each bullet starts with a short benefit phrase in CAPS, then " - ", then one or two sentences of support built only from real details in the original. Lead with the buyer outcome, put specs after the benefit. Each bullet under 250 characters. Never start a bullet with a feature name alone.
+6. DESCRIPTION rules: 120-180 words, short paragraphs with blank lines, first line states the outcome, then who it is for, then what is included, then one clear next step. No hype words.
+
+Output example: ["rewrite 1","rewrite 2","rewrite 3"]`;
+
+export async function 优化Listing(参数: {
+  原文: string;
+  类型: Listing类型;
+  平台: string;
+}): Promise<生成结果> {
+  const key = process.env.DEEPSEEK_API_KEY;
+
+  if (!key) {
+    return {
+      ok: true,
+      用的AI: "mock",
+      文案: [
+        `[Demo rewrite 1 | AI not connected] ${参数.平台} ${参数.类型}: ${参数.原文.slice(0, 80)}`,
+        `[Demo rewrite 2 | AI not connected] Add DEEPSEEK_API_KEY to enable real rewrites.`,
+        `[Demo rewrite 3 | AI not connected] Add DEEPSEEK_API_KEY to enable real rewrites.`,
+      ],
+    };
+  }
+
+  const 任务单 = `Marketplace: ${参数.平台}
+Copy type: ${参数.类型}
+
+Original copy:
+${参数.原文}
+
+Rewrite it following the rules. Return a JSON array of exactly 3 strings.`;
+
+  try {
+    const 响应 = await fetch("https://api.deepseek.com/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${key}`,
+      },
+      body: JSON.stringify({
+        model: "deepseek-chat",
+        messages: [
+          { role: "system", content: listing岗位说明书 },
+          { role: "user", content: 任务单 },
+        ],
+        temperature: 0.9,
+      }),
+    });
+
+    if (!响应.ok) {
+      return { ok: false, 原因: `DeepSeek 返回 ${响应.status}` };
+    }
+
+    const 数据 = await 响应.json();
+    const 原文: string = 数据.choices?.[0]?.message?.content ?? "";
+    const 文案 = 解析JSON数组(原文);
+    if (!文案 || 文案.length === 0) {
+      return { ok: false, 原因: "AI 返回内容无法解析" };
+    }
+    return { ok: true, 用的AI: "deepseek", 文案: 文案.slice(0, 3) };
+  } catch (错误) {
+    return {
+      ok: false,
+      原因: `网络请求失败：${错误 instanceof Error ? 错误.message : "未知错误"}`,
+    };
+  }
+}

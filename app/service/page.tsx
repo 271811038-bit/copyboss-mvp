@@ -7,6 +7,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import ServiceInquiry from "@/components/ServiceInquiry";
+import ServiceTrack from "@/components/ServiceTrack";
 
 export const metadata: Metadata = {
   title: "英文文案代做 · 当天交付 · 社媒文案与产品描述",
@@ -132,12 +133,14 @@ export default function ServicePage() {
         <div className="mt-1 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#inquiry"
+            data-ph="hero_trial"
             className="rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-400 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-fuchsia-500/25 transition-opacity hover:opacity-90"
           >
             先免费试写一段
           </a>
           <a
             href="#pricing"
+            data-ph="hero_pricing"
             className="rounded-full border border-black/20 px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-black hover:text-white dark:border-white/25 dark:text-zinc-100 dark:hover:bg-white dark:hover:text-black"
           >
             看价目
@@ -149,6 +152,8 @@ export default function ServicePage() {
           <span>✅ 首单可先试写</span>
         </div>
       </section>
+
+      <ServiceTrack />
 
       {/* 为什么值这个钱 */}
       <section className="relative z-10 mt-14 grid gap-4 sm:grid-cols-3">
@@ -322,7 +327,9 @@ Heat-resistant to 230°C. Dishwasher safe. Fits any standard #2 filter.`}
         <ServiceInquiry />
 
         {/* 微信直达：中文卖家最习惯的联系方式 */}
-        <div className="mt-6 flex flex-col items-center gap-5 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-50/70 to-white p-6 sm:flex-row dark:border-emerald-500/30 dark:from-emerald-950/30 dark:bg-zinc-900/50">
+        <div
+          data-ph="wechat_qr"
+          className="mt-6 flex flex-col items-center gap-5 rounded-2xl border border-emerald-500/40 bg-gradient-to-b from-emerald-50/70 to-white p-6 sm:flex-row dark:border-emerald-500/30 dark:from-emerald-950/30 dark:bg-zinc-900/50">
           <img
             src="/media/wechat-qr.jpg"
             alt="微信二维码 · 扫码添加"
