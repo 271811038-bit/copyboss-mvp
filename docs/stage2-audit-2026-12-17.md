@@ -30,7 +30,7 @@
 | 检查项 | 结果 |
 |---|---|
 | 当前分支 | `main`，跟踪 `origin/main` |
-| 当前 commit | `98d32f9e78891395678c04a52a8d30a0726253d4`（`Add admin-only DB backup export endpoint + restore script`） |
+| 当前 commit（核查时） | `98d32f9e78891395678c04a52a8d30a0726253d4`（`Add admin-only DB backup export endpoint + restore script`）；本报告随后以 `23ff248` 提交（只新增 docs 两份报告，业务代码无变化） |
 | 与远端关系 | `git status -sb` 显示 `## main...origin/main`，无 ahead/behind |
 | 未提交文件 | 无（`git status --porcelain` 为空；该提交之后工作区干净） |
 | 远程仓库 | `origin = git@github.com:271811038-bit/copyboss-mvp.git`（fetch/push 均为 SSH） |
