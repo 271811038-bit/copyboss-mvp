@@ -21,10 +21,31 @@
 import { prisma } from "./db";
 
 // 各档位每日 credits（改价/改额度只动这里）
+// 2026-12-17 CopyBoss Global 新增两档：
+//   PRO_GLOBAL ($29/mo)  ：每天 40 credits（= 40 个渠道成品，约 10 个完整 4 渠道项目）
+//   BUSINESS   ($59/mo)  ：每天 120 credits（团队/多店铺批量）
+// 旧档位（FREE / PRO / PRO_YEARLY）额度一律不变，老用户权益零影响。
 export const 每日额度表: Record<string, number> = {
   FREE: 1,
   PRO: 10,
   PRO_YEARLY: 15,
+  PRO_GLOBAL: 40,
+  BUSINESS: 120,
+};
+
+// $19 Starter Pack：一次性买断包，不改变用户 plan（只往 extraCredits 加次数）
+// 这样既不进订阅体系、也不影响任何现有套餐判断
+export const 一次性包额度: Record<string, number> = {
+  starter: 40,
+};
+
+// 套餐展示名（前端/邮件用，未列出的按 FREE 处理）
+export const 套餐名: Record<string, string> = {
+  FREE: "Free",
+  PRO: "Pro (Classic)",
+  PRO_YEARLY: "Pro Yearly (Classic)",
+  PRO_GLOBAL: "Pro Global",
+  BUSINESS: "Business",
 };
 
 // 兼容旧命名（历史代码/脚本还在引用）

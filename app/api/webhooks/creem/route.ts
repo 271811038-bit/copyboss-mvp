@@ -22,6 +22,7 @@
 import { NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
 import { prisma } from "@/lib/db";
+import { 一次性包额度 } from "@/lib/limits";
 
 // 验签：用共享密钥重算一遍签名，和 Creem 发来的对得上才是真消息
 function 验签(原始请求体: string, 签名头: string | null): boolean {
@@ -53,14 +54,21 @@ function 事件转套餐(
   事件名: string,
   商品ID: string | null,
   元数据: Record<string, unknown> | undefined
-): "PRO" | "PRO_YEARLY" | "FREE" | null {
+): "PRO" | "PRO_YEARLY" | "PRO_GLOBAL" | "BUSINESS" | "FREE" | null {
   switch (事件名) {
     case "checkout.completed": // 一次性购买/订阅首单完成
     case "subscription.active":
     case "subscription.paid":
     case "subscription.trialing":
     case "subscription.scheduled_cancel": { // 当期还有效
-      // 区分月付/包年：优先商品 ID 匹配，兜底看下单时塞的 metadata
+      // 2026-12-17 Global 新套餐：优先商品 ID 匹配，兜底看 metadata.planType / type
+      const 商品匹配 = (id: string | undefined) => Boolean(id && 商品ID && 商品ID === id);
+      const 标记匹配 = (名: string) => 元数据?.planType === 名 || 元数据?.type === 名;
+
+      if (商品匹配(process.env.CREEM_BUSINESS_PRODUCT_ID) || 标记匹配("business")) return "BUSINESS";
+      if (商品匹配(process.env.CREEM_PRO_GLOBAL_PRODUCT_ID) || 标记匹配("globalpro")) return "PRO_GLOBAL";
+
+      // Classic：区分月付/包年
       const 年费商品ID = process.env.CREEM_YEARLY_PRODUCT_ID;
       const 是包年 =
         (商品ID && 年费商品ID && 商品ID === 年费商品ID) ||
@@ -163,6 +171,38 @@ export async function POST(请求: Request) {
 
     console.log(`[Creem webhook] 加油包到账 → 用户 ${买家.email} 加油包 +${加油包次数} 次`);
     return NextResponse.json({ ok: true, 加油包: `+${加油包次数}` });
+  }
+
+  // ④b Starter Pack（$19 一次性包）：不订阅、不改 plan，只加 extraCredits
+  //     识别依据：metadata.type === "starter"，或商品 ID 等于 CREEM_STARTER_PRODUCT_ID
+  const 入门包产品ID = process.env.CREEM_STARTER_PRODUCT_ID;
+  const 是入门包订单 =
+    事件名 === "checkout.completed" &&
+    (对象?.metadata?.type === "starter" ||
+      (入门包产品ID && 事件商品ID === 入门包产品ID));
+
+  if (是入门包订单) {
+    const 入门元数据 = 对象?.metadata ?? {};
+    const 买家ID: string | undefined = 入门元数据?.userId;
+    const 买家邮箱: string | undefined = 对象?.customer?.email;
+
+    let 买家 = null;
+    if (买家ID) 买家 = await prisma.user.findUnique({ where: { id: 买家ID } });
+    if (!买家 && 买家邮箱) 买家 = await prisma.user.findUnique({ where: { email: 买家邮箱 } });
+
+    if (!买家) {
+      console.error("[Creem webhook] 入门包订单找不到用户", { 买家邮箱, 买家ID });
+      return NextResponse.json({ ok: false, 原因: "用户不存在" }, { status: 200 });
+    }
+
+    const 入门包次数 = 一次性包额度.starter ?? 40;
+    await prisma.user.update({
+      where: { id: 买家.id },
+      data: { extraCredits: { increment: 入门包次数 } },
+    });
+
+    console.log(`[Creem webhook] Starter Pack 到账 → 用户 ${买家.email} 加油包 +${入门包次数} credits`);
+    return NextResponse.json({ ok: true, 加油包: `+${入门包次数}` });
   }
 
   // ④ 认人前置：先取出订阅对象和元数据，套餐判定需要商品 ID + metadata

@@ -10,10 +10,11 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 
 const 链接 = [
-  { href: "/", label: "Home" },
-  { href: "/generate", label: "Generate" },
-  { href: "/history", label: "History" },
-  { href: "/pricing", label: "Pro 👑" },
+  { href: "/", label: "Home", 仅桌面: true },
+  { href: "/global", label: "Global", 仅桌面: false },
+  { href: "/generate", label: "Generate", 仅桌面: true },
+  { href: "/history", label: "History", 仅桌面: true },
+  { href: "/pricing", label: "Pro 👑", 仅桌面: false },
 ];
 
 export default function Nav() {
@@ -28,18 +29,18 @@ export default function Nav() {
           CopyBoss
         </Link>
 
-        <div className="flex items-center gap-6 text-sm">
+        <div className="flex items-center gap-3.5 text-sm sm:gap-5">
           {链接.map((项) => {
             const 当前 = pathname === 项.href;
             return (
               <Link
                 key={项.href}
                 href={项.href}
-                className={
+                className={`${
                   当前
                     ? "brand-text font-semibold"
                     : "text-zinc-500 transition-colors hover:text-fuchsia-600 dark:text-zinc-400 dark:hover:text-fuchsia-300"
-                }
+                }${项.仅桌面 ? " hidden sm:inline" : ""}`}
               >
                 {项.label}
               </Link>
@@ -47,12 +48,12 @@ export default function Nav() {
           })}
 
           {/* 登录态分支 */}
-          <div className="ml-2 border-l border-black/10 dark:border-white/15 pl-6">
+          <div className="ml-1 border-l border-black/10 pl-3 dark:border-white/15 sm:ml-2 sm:pl-5">
             {status === "loading" ? (
               <span className="text-zinc-400 text-sm">…</span>
             ) : session?.user ? (
               <div className="flex items-center gap-3">
-                <span className="text-zinc-600 dark:text-zinc-300">
+                <span className="hidden max-w-[120px] truncate text-zinc-600 dark:text-zinc-300 sm:inline">
                   {session.user.name || session.user.email}
                 </span>
                 <button

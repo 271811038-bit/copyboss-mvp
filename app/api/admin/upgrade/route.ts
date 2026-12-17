@@ -30,6 +30,12 @@ export async function POST(请求: Request) {
 
   const 邮箱: string | undefined = 请求体?.email?.trim().toLowerCase();
   const 操作: "upgrade" | "downgrade" = 请求体?.action === "downgrade" ? "downgrade" : "upgrade";
+  // 2026-12-17：支持直接指定目标套餐（FREE / PRO / PRO_YEARLY / PRO_GLOBAL / BUSINESS），
+  // 不传时保持旧行为（upgrade→PRO，downgrade→FREE）
+  const 可选套餐 = ["FREE", "PRO", "PRO_YEARLY", "PRO_GLOBAL", "BUSINESS"];
+  const 指定套餐: string | undefined =
+    typeof 请求体?.plan === "string" && 可选套餐.includes(请求体.plan) ? 请求体.plan : undefined;
+  const 目标套餐 = 指定套餐 ?? (操作 === "upgrade" ? "PRO" : "FREE");
 
   if (!邮箱) {
     return NextResponse.json({ error: "缺少 email 字段" }, { status: 400 });
@@ -43,17 +49,17 @@ export async function POST(请求: Request) {
   await prisma.user.update({
     where: { id: 用户.id },
     data: {
-      plan: 操作 === "upgrade" ? "PRO" : "FREE",
-      ...(操作 === "upgrade" ? { lsSubscriptionStatus: "manual_upgrade" } : {}),
+      plan: 目标套餐,
+      ...(目标套餐 !== "FREE" ? { lsSubscriptionStatus: "manual_upgrade" } : {}),
     },
   });
 
-  console.log(`[Admin] 手动${操作 === "upgrade" ? "升级" : "降级"} ${邮箱} → ${操作 === "upgrade" ? "PRO" : "FREE"}`);
+  console.log(`[Admin] 手动调整 ${邮箱} → ${目标套餐}（原 ${用户.plan}）`);
 
   return NextResponse.json({
     ok: true,
     email: 邮箱,
-    plan: 操作 === "upgrade" ? "PRO" : "FREE",
+    plan: 目标套餐,
     之前套餐: 用户.plan,
   });
 }

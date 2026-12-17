@@ -27,6 +27,10 @@ export async function GET(请求: Request) {
     近14天生成,
     平台分布,
     最近用户,
+    套餐分布,
+    全球项目数,
+    全球资产数,
+    全球检查数,
   ] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: { plan: "PRO" } }),
@@ -52,11 +56,19 @@ export async function GET(请求: Request) {
       take: 10,
       select: { email: true, plan: true, createdAt: true, _count: { select: { generations: true, copies: true } } },
     }),
+    prisma.user.groupBy({ by: ["plan"], _count: { _all: true } }),
+    prisma.globalProject.count().catch(() => -1),
+    prisma.globalAsset.count().catch(() => -1),
+    prisma.globalCheck.count().catch(() => -1),
   ]);
 
   return NextResponse.json({
     用户总数,
     PRO用户数,
+    套餐分布: 套餐分布.map((p) => ({ 套餐: p.plan, 人数: p._count._all })),
+    全球项目数,
+    全球资产数,
+    全球检查数,
     生成过的用户数,
     文案总数,
     生成总数,

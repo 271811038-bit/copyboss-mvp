@@ -25,10 +25,16 @@ export async function GET(请求: Request) {
     return NextResponse.redirect(new URL("/register", process.env.NEXTAUTH_URL ?? "https://mtboss.cn"));
   }
 
-  // ② 分辨买的是什么：pro（月付）/ year（包年）/ pack（加油包，一次性）
+  // ② 分辨买的是什么：
+  //    旧：pro（月付）/ year（包年）/ pack（加油包，一次性）
+  //    新（2026-12-17 Global）：starter（$19 一次性包）/ globalpro（$29/月）/ business（$59/月）
   const 类型参数 = new URL(请求.url).searchParams.get("type") ?? "pro";
-  const 购买类型: "pro" | "year" | "pack" =
-    类型参数 === "year" ? "year" : 类型参数 === "pack" ? "pack" : "pro";
+  const 合法类型 = ["pro", "year", "pack", "starter", "globalpro", "business"] as const;
+  type 购买类型 = (typeof 合法类型)[number];
+  const 购买类型: 购买类型 = (合法类型 as readonly string[]).includes(类型参数)
+    ? (类型参数 as 购买类型)
+    : "pro";
+  const 是Global新购 = 购买类型 === "starter" || 购买类型 === "globalpro" || 购买类型 === "business";
 
   // ③ 配置闸：Creem 产品还没配好时，友好降级而不是 500
   const API_KEY = process.env.CREEM_API_KEY;
@@ -40,6 +46,12 @@ export async function GET(请求: Request) {
     产品ID = process.env.CREEM_PRODUCT_ID;
   } else if (购买类型 === "year") {
     产品ID = process.env.CREEM_YEARLY_PRODUCT_ID;
+  } else if (购买类型 === "starter") {
+    产品ID = process.env.CREEM_STARTER_PRODUCT_ID;
+  } else if (购买类型 === "globalpro") {
+    产品ID = process.env.CREEM_PRO_GLOBAL_PRODUCT_ID;
+  } else if (购买类型 === "business") {
+    产品ID = process.env.CREEM_BUSINESS_PRODUCT_ID;
   } else {
     const 用户 = await prisma.user.findUnique({
       where: { id: 会话.user.id },
@@ -72,13 +84,15 @@ export async function GET(请求: Request) {
     body: JSON.stringify({
       product_id: 产品ID,
       request_id: `mtboss_${会话.user.id}_${元数据类型}_${Date.now()}`, // 幂等追踪用
-      success_url: `${process.env.NEXTAUTH_URL ?? "https://mtboss.cn"}/generate?paid=${购买类型}`,
+      success_url: `${process.env.NEXTAUTH_URL ?? "https://mtboss.cn"}${是Global新购 ? "/global" : "/generate"}?paid=${购买类型}`,
       customer: { email: 会话.user.email },
-      // webhook 靠它认人 + 认货（planType 区分月付/包年，type 区分加油包规格）
+      // webhook 靠它认人 + 认货（planType 区分套餐种类，type 区分加油包/一次性包规格）
       metadata: {
         userId: 会话.user.id,
         type: 元数据类型,
-        ...(购买类型 !== "pack" ? { planType: 购买类型 } : {}),
+        ...(购买类型 === "pro" || 购买类型 === "year" || 购买类型 === "globalpro" || 购买类型 === "business"
+          ? { planType: 购买类型 }
+          : {}),
       },
     }),
   });

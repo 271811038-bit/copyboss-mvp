@@ -28,6 +28,106 @@ const 迁移清单: { 名称: string; SQL: string }[] = [
     名称: "User.brandVoice 品牌声音记忆",
     SQL: 'ALTER TABLE "User" ADD COLUMN IF NOT EXISTS "brandVoice" TEXT',
   },
+
+  // ===== 2026-12-17 CopyBoss Global：三张新表（纯新增，不动旧表）=====
+  // 注意：每条必须是单条语句（$executeRawUnsafe 走预处理协议，多语句会报错）
+  {
+    名称: "GlobalProject 表（产品资料项目）",
+    SQL: `CREATE TABLE IF NOT EXISTS "GlobalProject" (
+      "id" TEXT NOT NULL,
+      "userId" TEXT NOT NULL,
+      "productName" TEXT NOT NULL,
+      "description" TEXT NOT NULL,
+      "features" TEXT,
+      "specs" TEXT,
+      "sellingPoints" TEXT,
+      "sourceLanguage" TEXT NOT NULL DEFAULT 'en',
+      "targetMarket" TEXT NOT NULL DEFAULT 'US',
+      "targetAudience" TEXT,
+      "brandTone" TEXT NOT NULL DEFAULT 'Professional',
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL,
+      CONSTRAINT "GlobalProject_pkey" PRIMARY KEY ("id")
+    )`,
+  },
+  {
+    名称: "GlobalProject.userId 索引",
+    SQL: 'CREATE INDEX IF NOT EXISTS "GlobalProject_userId_createdAt_idx" ON "GlobalProject"("userId", "createdAt")',
+  },
+  {
+    名称: "GlobalProject 外键 → User",
+    SQL: `DO $$ BEGIN
+      ALTER TABLE "GlobalProject" ADD CONSTRAINT "GlobalProject_userId_fkey"
+        FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    EXCEPTION WHEN duplicate_object THEN NULL; END $$`,
+  },
+  {
+    名称: "GlobalAsset 表（逐字段成品内容）",
+    SQL: `CREATE TABLE IF NOT EXISTS "GlobalAsset" (
+      "id" TEXT NOT NULL,
+      "projectId" TEXT NOT NULL,
+      "userId" TEXT NOT NULL,
+      "channel" TEXT NOT NULL,
+      "field" TEXT NOT NULL,
+      "content" TEXT NOT NULL,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "updatedAt" TIMESTAMP(3) NOT NULL,
+      CONSTRAINT "GlobalAsset_pkey" PRIMARY KEY ("id")
+    )`,
+  },
+  {
+    名称: "GlobalAsset 唯一键（项目+渠道+字段）",
+    SQL: 'CREATE UNIQUE INDEX IF NOT EXISTS "GlobalAsset_projectId_channel_field_key" ON "GlobalAsset"("projectId", "channel", "field")',
+  },
+  {
+    名称: "GlobalAsset.userId 索引",
+    SQL: 'CREATE INDEX IF NOT EXISTS "GlobalAsset_userId_createdAt_idx" ON "GlobalAsset"("userId", "createdAt")',
+  },
+  {
+    名称: "GlobalAsset 外键 → GlobalProject",
+    SQL: `DO $$ BEGIN
+      ALTER TABLE "GlobalAsset" ADD CONSTRAINT "GlobalAsset_projectId_fkey"
+        FOREIGN KEY ("projectId") REFERENCES "GlobalProject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    EXCEPTION WHEN duplicate_object THEN NULL; END $$`,
+  },
+  {
+    名称: "GlobalAsset 外键 → User",
+    SQL: `DO $$ BEGIN
+      ALTER TABLE "GlobalAsset" ADD CONSTRAINT "GlobalAsset_userId_fkey"
+        FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    EXCEPTION WHEN duplicate_object THEN NULL; END $$`,
+  },
+  {
+    名称: "GlobalCheck 表（质量检查报告）",
+    SQL: `CREATE TABLE IF NOT EXISTS "GlobalCheck" (
+      "id" TEXT NOT NULL,
+      "projectId" TEXT NOT NULL,
+      "userId" TEXT NOT NULL,
+      "channel" TEXT NOT NULL,
+      "overall" INTEGER NOT NULL DEFAULT 0,
+      "report" TEXT NOT NULL,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "GlobalCheck_pkey" PRIMARY KEY ("id")
+    )`,
+  },
+  {
+    名称: "GlobalCheck 项目索引",
+    SQL: 'CREATE INDEX IF NOT EXISTS "GlobalCheck_projectId_channel_createdAt_idx" ON "GlobalCheck"("projectId", "channel", "createdAt")',
+  },
+  {
+    名称: "GlobalCheck 外键 → GlobalProject",
+    SQL: `DO $$ BEGIN
+      ALTER TABLE "GlobalCheck" ADD CONSTRAINT "GlobalCheck_projectId_fkey"
+        FOREIGN KEY ("projectId") REFERENCES "GlobalProject"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    EXCEPTION WHEN duplicate_object THEN NULL; END $$`,
+  },
+  {
+    名称: "GlobalCheck 外键 → User",
+    SQL: `DO $$ BEGIN
+      ALTER TABLE "GlobalCheck" ADD CONSTRAINT "GlobalCheck_userId_fkey"
+        FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+    EXCEPTION WHEN duplicate_object THEN NULL; END $$`,
+  },
 ];
 
 export async function POST(请求: Request) {
@@ -62,7 +162,16 @@ export async function POST(请求: Request) {
     字段确认 = false;
   }
 
-  console.log("[Admin migrate] 执行完成", { 结果们, 字段确认 });
+  // 验证 Global 三张新表可查询
+  let 全球表确认 = false;
+  try {
+    await prisma.globalProject.count();
+    全球表确认 = true;
+  } catch {
+    全球表确认 = false;
+  }
 
-  return NextResponse.json({ ok: true, 结果们, 字段确认 });
+  console.log("[Admin migrate] 执行完成", { 结果们, 字段确认, 全球表确认 });
+
+  return NextResponse.json({ ok: true, 结果们, 字段确认, 全球表确认 });
 }

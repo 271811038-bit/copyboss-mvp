@@ -21,34 +21,36 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://mtboss.cn"),
   title: {
-    default: "CopyBoss — AI Copywriter for Instagram, TikTok, LinkedIn & X",
-    template: "%s · CopyBoss",
+    default: "CopyBoss Global — Turn Local Product Information Into Global Marketing Content",
+    template: "%s · CopyBoss Global",
   },
   description:
-    "CopyBoss is an AI copywriting tool: describe your product once and get ready-to-publish social media copy for Instagram, TikTok, LinkedIn, X and YouTube in 30 seconds. Free to try.",
+    "Turn your product information into professional English marketing content for Amazon, Shopify, Instagram and TikTok. Write in Chinese, Thai, Malay, Indonesian or English — get copy localized for the US, UK, Canada and Australia.",
   keywords: [
-    "AI copywriter",
-    "AI copywriting tool",
-    "Instagram caption generator",
+    "Amazon listing generator",
+    "Shopify product description generator",
+    "cross-border e-commerce copywriter",
+    "Chinese to English product listing",
+    "product listing localization",
     "TikTok script generator",
-    "LinkedIn post generator",
-    "social media copy generator",
-    "marketing copy AI",
-    "AI writing assistant",
+    "Instagram caption generator",
+    "AI marketing quality check",
+    "AI copywriter",
   ],
   openGraph: {
-    title: "CopyBoss — AI Copywriter for Every Platform",
+    title: "CopyBoss Global — Turn Local Product Information Into Global Marketing Content",
     description:
-      "Describe your product once. Get ready-to-publish copy for Instagram, TikTok, LinkedIn, X and YouTube in 30 seconds.",
+      "Turn your product information into professional English marketing content for Amazon, Shopify, Instagram and TikTok.",
     url: "https://mtboss.cn",
-    siteName: "CopyBoss",
+    siteName: "CopyBoss Global",
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "CopyBoss — AI Copywriter for Every Platform",
-    description: "Describe your product once, get publish-ready social copy in 30 seconds.",
+    title: "CopyBoss Global — From Local Markets To Global Customers",
+    description:
+      "Turn your product information into professional English marketing content for Amazon, Shopify, Instagram and TikTok.",
   },
   robots: {
     index: true,

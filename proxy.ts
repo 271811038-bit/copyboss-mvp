@@ -5,7 +5,7 @@ import { auth } from "@/auth";
 import { NextResponse } from "next/server";
 
 // 哪些路径需要登录才能进
-const 受保护的路径 = ["/generate", "/history"];
+const 受保护的路径 = ["/generate", "/history", "/global"];
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
@@ -25,5 +25,5 @@ export default auth((req) => {
 // Next.js 决定哪些请求跑这个中间件
 // 我们保护 /generate 和 /history，其他路径不跑
 export const config = {
-  matcher: ["/generate/:path*", "/history/:path*"],
+  matcher: ["/generate/:path*", "/history/:path*", "/global/:path*"],
 };
