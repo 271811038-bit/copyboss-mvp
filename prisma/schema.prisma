@@ -131,3 +131,47 @@ model GlobalCheck {
 
   @@index([projectId, channel, createdAt])
 }
+
+// ============================================================
+// 第三阶段支付安全修复（2026-12-17，纯新增表，不动任何现有表）
+// WebhookEvent  : 事件幂等（R1）。eventId 唯一 + businessKey 业务幂等
+// SubscriptionState: 订阅权益识别与乱序防护（R3），按 subscriptionId 追踪
+// CreditPurchase   : 一次性额度购买批次与退款记录（R2）
+// ============================================================
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  eventId     String    @unique // Creem 事件 id（evt_xxx）——自动重试保持不变
+  businessKey String?   @unique // 业务幂等键（如 credit:<orderId>）——防 dashboard 手动重发换新 id 重复加额度
+  eventType   String
+  status      String    @default("PENDING") // PENDING | SUCCESS | NEEDS_REVIEW
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  result      String?   @db.Text // JSON：处理结果
+  error       String?   @db.Text // 异常说明（NEEDS_REVIEW 时人工排查用）
+
+  @@index([eventType, receivedAt])
+}
+
+model SubscriptionState {
+  subscriptionId String   @id // Creem 订阅 id（sub_xxx）
+  userId         String
+  plan           String   // 当前生效套餐（PRO / PRO_YEARLY / PRO_GLOBAL / BUSINESS / FREE）
+  status         String   // Creem 订阅状态（active / canceled / ...）
+  productId      String?  // 最后识别到的商品 id
+  eventCreatedAt BigInt   @default(0) // 最后处理的事件 created_at（毫秒）——乱序防护
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model CreditPurchase {
+  id          String   @id @default(cuid())
+  businessKey String   @unique // credit:<Creem orderId>
+  userId      String
+  type        String   // starter | pack | pack20
+  amount      Int      // 发放的 credits 数
+  refunded    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

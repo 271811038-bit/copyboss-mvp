@@ -128,3 +128,44 @@ model GlobalCheck {
 
   @@index([projectId, channel, createdAt])
 }
+
+// ============================================================
+// 第三阶段支付安全修复（2026-12-17，纯新增表，不动任何现有表）
+// ============================================================
+model WebhookEvent {
+  id          String    @id @default(cuid())
+  eventId     String    @unique
+  businessKey String?   @unique
+  eventType   String
+  status      String    @default("PENDING")
+  receivedAt  DateTime  @default(now())
+  processedAt DateTime?
+  result      String?
+  error       String?
+
+  @@index([eventType, receivedAt])
+}
+
+model SubscriptionState {
+  subscriptionId String   @id
+  userId         String
+  plan           String
+  status         String
+  productId      String?
+  eventCreatedAt BigInt   @default(0)
+  updatedAt      DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model CreditPurchase {
+  id          String   @id @default(cuid())
+  businessKey String   @unique
+  userId      String
+  type        String
+  amount      Int
+  refunded    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

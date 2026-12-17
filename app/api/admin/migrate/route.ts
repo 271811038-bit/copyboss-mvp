@@ -128,6 +128,73 @@ const 迁移清单: { 名称: string; SQL: string }[] = [
         FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
     EXCEPTION WHEN duplicate_object THEN NULL; END $$`,
   },
+
+  // ===== 2026-12-17 第三阶段支付安全修复：三张纯新增表（不动旧表）=====
+  {
+    名称: "WebhookEvent 表（事件幂等 R1）",
+    SQL: `CREATE TABLE IF NOT EXISTS "WebhookEvent" (
+      "id" TEXT NOT NULL,
+      "eventId" TEXT NOT NULL,
+      "businessKey" TEXT,
+      "eventType" TEXT NOT NULL,
+      "status" TEXT NOT NULL DEFAULT 'PENDING',
+      "receivedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      "processedAt" TIMESTAMP(3),
+      "result" TEXT,
+      "error" TEXT,
+      CONSTRAINT "WebhookEvent_pkey" PRIMARY KEY ("id")
+    )`,
+  },
+  {
+    名称: "WebhookEvent.eventId 唯一键",
+    SQL: 'CREATE UNIQUE INDEX IF NOT EXISTS "WebhookEvent_eventId_key" ON "WebhookEvent"("eventId")',
+  },
+  {
+    名称: "WebhookEvent.businessKey 唯一键",
+    SQL: 'CREATE UNIQUE INDEX IF NOT EXISTS "WebhookEvent_businessKey_key" ON "WebhookEvent"("businessKey")',
+  },
+  {
+    名称: "WebhookEvent 索引",
+    SQL: 'CREATE INDEX IF NOT EXISTS "WebhookEvent_eventType_receivedAt_idx" ON "WebhookEvent"("eventType", "receivedAt")',
+  },
+  {
+    名称: "SubscriptionState 表（订阅识别/乱序 R3）",
+    SQL: `CREATE TABLE IF NOT EXISTS "SubscriptionState" (
+      "subscriptionId" TEXT NOT NULL,
+      "userId" TEXT NOT NULL,
+      "plan" TEXT NOT NULL,
+      "status" TEXT NOT NULL,
+      "productId" TEXT,
+      "eventCreatedAt" BIGINT NOT NULL DEFAULT 0,
+      "updatedAt" TIMESTAMP(3) NOT NULL,
+      CONSTRAINT "SubscriptionState_pkey" PRIMARY KEY ("subscriptionId")
+    )`,
+  },
+  {
+    名称: "SubscriptionState.userId 索引",
+    SQL: 'CREATE INDEX IF NOT EXISTS "SubscriptionState_userId_idx" ON "SubscriptionState"("userId")',
+  },
+  {
+    名称: "CreditPurchase 表（一次性额度批次/退款 R2）",
+    SQL: `CREATE TABLE IF NOT EXISTS "CreditPurchase" (
+      "id" TEXT NOT NULL,
+      "businessKey" TEXT NOT NULL,
+      "userId" TEXT NOT NULL,
+      "type" TEXT NOT NULL,
+      "amount" INTEGER NOT NULL,
+      "refunded" BOOLEAN NOT NULL DEFAULT false,
+      "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT "CreditPurchase_pkey" PRIMARY KEY ("id")
+    )`,
+  },
+  {
+    名称: "CreditPurchase.businessKey 唯一键",
+    SQL: 'CREATE UNIQUE INDEX IF NOT EXISTS "CreditPurchase_businessKey_key" ON "CreditPurchase"("businessKey")',
+  },
+  {
+    名称: "CreditPurchase 索引",
+    SQL: 'CREATE INDEX IF NOT EXISTS "CreditPurchase_userId_createdAt_idx" ON "CreditPurchase"("userId", "createdAt")',
+  },
 ];
 
 export async function POST(请求: Request) {
@@ -171,7 +238,20 @@ export async function POST(请求: Request) {
     全球表确认 = false;
   }
 
-  console.log("[Admin migrate] 执行完成", { 结果们, 字段确认, 全球表确认 });
+  // 验证第三阶段支付安全三张新表可查询
+  let 支付安全表确认 = false;
+  try {
+    await Promise.all([
+      prisma.webhookEvent.count(),
+      prisma.subscriptionState.count(),
+      prisma.creditPurchase.count(),
+    ]);
+    支付安全表确认 = true;
+  } catch {
+    支付安全表确认 = false;
+  }
 
-  return NextResponse.json({ ok: true, 结果们, 字段确认, 全球表确认 });
+  console.log("[Admin migrate] 执行完成", { 结果们, 字段确认, 全球表确认, 支付安全表确认 });
+
+  return NextResponse.json({ ok: true, 结果们, 字段确认, 全球表确认, 支付安全表确认 });
 }

@@ -1,0 +1,78 @@
+【基线 Classic：月付/年付/加油包】
+  ✓ Classic 月付 → PRO
+  ✓ Classic 年付 → PRO_YEARLY
+  ✓ Classic 加油包20 → +20 credits
+  ✓ 加油包不改套餐
+【R1 Starter 幂等】
+  ✓ 首次 +40 credits
+  ✓ 首次返回成功
+  ✓ 同事件重复10次仍 40 credits
+  ✓ 手动重发换新ID仍 40（业务幂等）
+  ✓ 手动重发事件有登记
+【R1 并发投递同一 Starter 事件】
+  ✓ 并发12次仍只有 +40 credits
+  ✓ 并发只有一个请求真正加额度
+  ✓ 无重复加钱
+【R1 Classic 加油包幂等】
+  ✓ 加油包重复5次仍 +10
+【R3 订阅授予与续费】
+  ✓ Global Pro 订阅 → PRO_GLOBAL
+  ✓ Global Pro 续费保持 PRO_GLOBAL
+  ✓ Business 订阅 → BUSINESS
+【R3 缺 Product ID / 未知 ID 不降级为 Classic PRO】
+  ✓ PRO_GLOBAL 缺ID事件仍 PRO_GLOBAL
+  ✓ BUSINESS 缺ID update 仍 BUSINESS
+  ✓ 未知ID不猜成 PRO
+  ✓ 未知ID标记需人工
+【R3 scheduled_cancel 不提前取消】
+  ✓ scheduled_cancel 仍 PRO_GLOBAL
+  ✓ 状态记为 scheduled_cancel
+【R3 subscription.update 明确处理】
+  ✓ update 保持 PRO_GLOBAL
+  ✓ update 换购 Business → BUSINESS
+【R3 取消/过期降级 + 乱序防护】
+  ✓ 旧取消事件被乱序忽略
+  ✓ 乱序忽略后仍 PRO_GLOBAL
+  ✓ 新取消事件 → FREE
+【R3 unpaid/past_due/paused 不立即取消】
+  ✓ subscription.unpaid 保留 PRO_GLOBAL
+  ✓ subscription.past_due 保留 PRO_GLOBAL
+  ✓ subscription.paused 保留 PRO_GLOBAL
+【R2 Starter 退款但保留 Global Pro 订阅】
+  ✓ Starter 退款扣回 40 credits
+  ✓ Starter 退款后套餐仍 PRO_GLOBAL
+  ✓ 退款动作描述正确
+  ✓ 同退款重复投递不重复扣
+【R2 已消费部分额度退款不出现负数】
+  ✓ 退款后 credits 不为负
+  ✓ 只扣回当前余额15
+【R2 Classic 加油包退款】
+  ✓ 加油包退款扣回 10 credits
+  ✓ 加油包退款套餐仍 PRO
+【R2 Global Pro 退款】
+  ✓ Global Pro 退款 → FREE
+  ✓ Global Pro 退款不影响 extraCredits
+【R2 Business 退款】
+  ✓ Business 退款 → FREE
+【R2 无法确认商品不设 FREE】
+  ✓ 未知商品退款不降 FREE
+  ✓ 未知商品退款标记需人工
+【R2 非终态订阅退款不降级】
+  ✓ 非终态订阅退款不降 FREE
+  ✓ 非终态标记需人工
+【处理失败后重新投递】
+  ✓ 首次处理 +40
+  ✓ 重试幂等命中不重复加
+  ✓ 重试返回 ok
+【事件乱序：旧 paid 不覆盖新 canceled】
+  ✓ 先到 canceled → FREE
+  ✓ 迟到旧 paid 被乱序忽略
+  ✓ 仍保持 FREE
+【失败残留 FAILED 重新投递可恢复】
+  ✓ FAILED 事件重投后成功加 40
+  ✓ FAILED 行被接管后标记 SUCCESS
+  ✓ 登记行状态变为 SUCCESS
+【处理中超时 PROCESSING 可接管】
+  ✓ 超时 PROCESSING 被接管并加 40
+  ✓ 接管处理成功
+===== 结果：通过 56 / 失败 0 =====
